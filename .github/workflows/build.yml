@@ -29,6 +29,7 @@ jobs:
           cp /tmp/keep/pubspec.yaml pubspec.yaml
           python3 patch_android.py
           flutter pub get
+          python3 patch_plugins.py
 
       - name: Build release APK with retries
         run: |
