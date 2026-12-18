@@ -30,7 +30,7 @@ jobs:
           python3 patch_android.py
           flutter pub get
 
-      - name: Build release APK (with retries: Maven sometimes returns 429)
+      - name: Build release APK with retries
         run: |
           for i in 1 2 3; do
             flutter build apk --release && exit 0
