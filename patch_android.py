@@ -87,6 +87,26 @@ def patch_main_activity() -> None:
     print(f"OK  {path}")
 
 
+def patch_compile_sdk() -> None:
+    """Плагіни (file_picker та ін.) вимагають compileSdk 36+. Піднімаємо його в застосунку."""
+    for name in ("build.gradle.kts", "build.gradle"):
+        path = ROOT / "android/app" / name
+        if not path.exists():
+            continue
+        src = path.read_text(encoding="utf-8")
+        new = re.sub(
+            r"compileSdk(Version)?(\s*=\s*|\s+)flutter\.compileSdkVersion",
+            lambda m: ("compileSdk = 36" if name.endswith(".kts") else "compileSdk 36"),
+            src,
+        )
+        if new == src and "compileSdk" not in src:
+            sys.exit(f"Не знайшов compileSdk у {path}")
+        path.write_text(new, encoding="utf-8")
+        print(f"OK  {path}: compileSdk 36")
+        return
+    sys.exit("Не знайдено android/app/build.gradle(.kts)")
+
+
 def remove_default_test() -> None:
     t = ROOT / "test/widget_test.dart"
     if t.exists():
@@ -97,5 +117,6 @@ def remove_default_test() -> None:
 if __name__ == "__main__":
     patch_manifest()
     patch_main_activity()
+    patch_compile_sdk()
     remove_default_test()
     print("\nГотово. Далі: flutter pub get && flutter run")
